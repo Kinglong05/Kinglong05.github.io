@@ -571,7 +571,7 @@
   function swarm(parts) {
     const place = el => { el.classList.remove('swarm-wait', 'swarm-held'); el.style.translate = ''; setTimeout(() => el.classList.remove('swarm-part'), 700); };
     if (!parts.length || typeof Element.prototype.animate !== 'function') return parts.forEach(place);
-    const crew = ['#e50914', '#3b82f6', '#a855f7', '#22c55e', '#f59e0b', '#ec4899', '#06b6d4', '#f97316', '#84cc16', '#eab308', '#8b5cf6', '#ffffff'];
+    const crew = Array(12).fill('#ffffff'); // plain white cursors (dark outline keeps them visible on light parts)
     const layer = Object.assign(document.createElement('div'), { className: 'swarm', ariaHidden: 'true' });
     document.body.appendChild(layer);
     const skip = () => { parts.forEach(el => { el.getAnimations().forEach(a => a.cancel()); place(el); }); layer.remove(); };
