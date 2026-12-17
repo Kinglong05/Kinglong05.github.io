@@ -563,44 +563,56 @@
   function swarm(parts) {
     const place = el => { el.classList.remove('swarm-wait'); setTimeout(() => el.classList.remove('swarm-part'), 700); };
     if (!parts.length || typeof Element.prototype.animate !== 'function') return parts.forEach(place);
-    const crew = [['Web Dev', '#e50914'], ['Photo', '#3b82f6'], ['Video', '#a855f7'], ['Drone', '#22c55e'], ['Design', '#f59e0b'], ['Edit', '#ec4899']];
+    const crew = ['#e50914', '#3b82f6', '#a855f7', '#22c55e', '#f59e0b', '#ec4899', '#06b6d4', '#f97316', '#84cc16', '#eab308', '#8b5cf6', '#ffffff'];
     const layer = Object.assign(document.createElement('div'), { className: 'swarm', ariaHidden: 'true' });
     document.body.appendChild(layer);
     const skip = () => { parts.forEach(place); layer.remove(); };
     addEventListener('pointerdown', skip, { once: true });
-    const cursors = crew.map(([name, color], i) => {
+    const cursors = crew.map((color, i) => {
       const c = document.createElement('div');
       c.className = 'swarm-cursor';
       c.style.setProperty('--c', color);
-      c.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 2l16 9-7 2-3 7z" fill="var(--c)" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg><span>' + name + '</span>';
-      const side = i % 2 ? innerWidth + 60 : -60;
-      c.pos = [side, 80 + Math.random() * (innerHeight - 160)];
+      c.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 2l16 9-7 2-3 7z" fill="var(--c)" stroke="' + (color === '#ffffff' ? '#111' : '#fff') + '" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+      // start just outside a random edge (top, right, bottom, left)
+      const e = i % 4, rx = Math.random() * innerWidth, ry = Math.random() * innerHeight;
+      c.pos = [[rx, -40], [innerWidth + 40, ry], [rx, innerHeight + 40], [-40, ry]][e];
       c.style.transform = `translate(${c.pos[0]}px, ${c.pos[1]}px)`;
       layer.appendChild(c);
       return c;
     });
+    // curved flight: midpoint pushed sideways so paths arc instead of going straight
+    const fly = (c, to, dur) => {
+      const [x0, y0] = c.pos, [x1, y1] = to, dx = x1 - x0, dy = y1 - y0, bend = (Math.random() - 0.5) * 0.6;
+      const mid = [x0 + dx / 2 - dy * bend, y0 + dy / 2 + dx * bend];
+      return c.animate([
+        { transform: `translate(${x0}px, ${y0}px) rotate(0deg)` },
+        { transform: `translate(${mid[0]}px, ${mid[1]}px) rotate(${bend * 30}deg)`, offset: 0.5 },
+        { transform: `translate(${x1}px, ${y1}px) rotate(0deg)` },
+      ], { duration: dur, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'forwards' });
+    };
     // Each cursor takes every 6th piece: fly there, "click", the piece snaps in
-    const lanes = cursors.map(() => Promise.resolve());
+    const lanes = cursors.map((c, i) => new Promise(r => setTimeout(r, i * 70)));
     parts.forEach((el, i) => {
       const k = i % cursors.length, c = cursors[k];
       lanes[k] = lanes[k].then(() => new Promise(res => {
         if (!layer.isConnected) return res();
         const r = el.getBoundingClientRect();
         const to = [r.left + Math.min(r.width * 0.5, 160), r.top + Math.min(r.height * 0.5, 60)];
-        const a = c.animate([{ transform: `translate(${c.pos[0]}px, ${c.pos[1]}px)` }, { transform: `translate(${to[0]}px, ${to[1]}px)` }],
-          { duration: 420 + Math.random() * 220, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' });
+        const a = fly(c, to, 650 + Math.random() * 300);
         a.onfinish = () => {
           c.pos = to;
           c.classList.remove('click'); void c.offsetWidth; c.classList.add('click');
           place(el);
-          setTimeout(res, 90);
+          setTimeout(res, 140);
         };
       }));
     });
     Promise.all(lanes).then(() => {
-      cursors.forEach((c, i) => c.animate([{ transform: `translate(${c.pos[0]}px, ${c.pos[1]}px)`, opacity: 1 }, { transform: `translate(${i % 2 ? innerWidth + 80 : -80}px, ${c.pos[1] - 40}px)`, opacity: 0 }],
-        { duration: 500, easing: 'ease-in', fill: 'forwards', delay: i * 40 }));
-      setTimeout(() => layer.remove(), 900);
+      cursors.forEach((c, i) => setTimeout(() => {
+        fly(c, [i % 2 ? innerWidth + 60 : -60, c.pos[1] + (Math.random() - 0.5) * 200], 800);
+        c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 800, easing: 'ease-in', fill: 'forwards' });
+      }, i * 50));
+      setTimeout(() => layer.remove(), 1500);
     });
   }
 
