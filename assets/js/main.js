@@ -542,8 +542,16 @@
   const intro = $('#intro');
   if (intro) {
     document.body.classList.add('intro-on');
-    // Swarm: hero pieces start hidden, then a flock of cursors "places" each one
-    const parts = $$('.nav .logo, .nav-links a, .nav-cta, .hero .badge, .hero-hello, .hero-name, .hero h1, .hero .roles, .hero .lead, .hero-actions > *, .hero .follow, .hero-bgname, .hero-img, .hero .fb, .hero .stats')
+    // Swarm: hero pieces start hidden, then cursors drag each one into place.
+    // The big names are split into letters so each letter gets dragged in on its own.
+    $$('.hero-name, .hero-bgname').forEach(el => {
+      const t = el.firstChild;
+      if (!t || t.nodeType !== 3 || getComputedStyle(el).display === 'none') return;
+      const frag = document.createDocumentFragment();
+      [...t.textContent].forEach(ch => frag.appendChild(Object.assign(document.createElement('span'), { className: 'ltr', textContent: ch })));
+      el.replaceChild(frag, t);
+    });
+    const parts = $$('.nav .logo, .nav-links a, .nav-cta, .hero .badge, .hero-hello, .hero-name > span, .hero h1, .hero .roles, .hero .lead, .hero-actions > *, .hero .follow, .hero-bgname .ltr, .hero-img, .hero .fb, .hero .stats')
       .filter(el => el.offsetParent !== null || getComputedStyle(el).position === 'fixed');
     parts.forEach(el => el.classList.add('swarm-wait', 'swarm-part'));
     let done = false;
@@ -561,12 +569,12 @@
   }
 
   function swarm(parts) {
-    const place = el => { el.classList.remove('swarm-wait'); setTimeout(() => el.classList.remove('swarm-part'), 700); };
+    const place = el => { el.classList.remove('swarm-wait', 'swarm-held'); el.style.translate = ''; setTimeout(() => el.classList.remove('swarm-part'), 700); };
     if (!parts.length || typeof Element.prototype.animate !== 'function') return parts.forEach(place);
     const crew = ['#e50914', '#3b82f6', '#a855f7', '#22c55e', '#f59e0b', '#ec4899', '#06b6d4', '#f97316', '#84cc16', '#eab308', '#8b5cf6', '#ffffff'];
     const layer = Object.assign(document.createElement('div'), { className: 'swarm', ariaHidden: 'true' });
     document.body.appendChild(layer);
-    const skip = () => { parts.forEach(place); layer.remove(); };
+    const skip = () => { parts.forEach(el => { el.getAnimations().forEach(a => a.cancel()); place(el); }); layer.remove(); };
     addEventListener('pointerdown', skip, { once: true });
     const cursors = crew.map((color, i) => {
       const c = document.createElement('div');
@@ -590,20 +598,41 @@
         { transform: `translate(${x1}px, ${y1}px) rotate(0deg)` },
       ], { duration: dur, easing: 'cubic-bezier(.45,.05,.25,1)', fill: 'forwards' });
     };
-    // Each cursor takes every 6th piece: fly there, "click", the piece snaps in
+    // Each piece: the cursor flies to a pickup spot, grabs the piece there,
+    // drags it to its real position (both move together), then clicks to drop it.
+    const ease = 'cubic-bezier(.45,.05,.25,1)';
     const lanes = cursors.map((c, i) => new Promise(r => setTimeout(r, i * 70)));
     parts.forEach((el, i) => {
       const k = i % cursors.length, c = cursors[k];
       lanes[k] = lanes[k].then(() => new Promise(res => {
         if (!layer.isConnected) return res();
         const r = el.getBoundingClientRect();
-        const to = [r.left + Math.min(r.width * 0.5, 160), r.top + Math.min(r.height * 0.5, 60)];
-        const a = fly(c, to, 650 + Math.random() * 300);
-        a.onfinish = () => {
-          c.pos = to;
-          c.classList.remove('click'); void c.offsetWidth; c.classList.add('click');
-          place(el);
-          setTimeout(res, 140);
+        const grab = [r.left + Math.min(r.width * 0.5, 140), r.top + Math.min(r.height * 0.5, 50)];
+        const small = r.width < 90, ang = Math.random() * Math.PI * 2, len = (small ? 110 : 170) + Math.random() * 90;
+        const d = [Math.cos(ang) * len, Math.sin(ang) * len];
+        const pick = [grab[0] + d[0], grab[1] + d[1]];
+        fly(c, pick, 480 + Math.random() * 220).onfinish = () => {
+          c.pos = pick;
+          c.classList.add('grab');
+          // the piece appears under the cursor tip...
+          el.style.translate = `${d[0]}px ${d[1]}px`;
+          el.classList.add('swarm-held');
+          el.classList.remove('swarm-wait');
+          // ...and is dragged into place
+          const dur = 520 + Math.random() * 160;
+          el.animate([{ translate: `${d[0]}px ${d[1]}px` }, { translate: '0px 0px' }], { duration: dur, easing: ease, fill: 'forwards' });
+          c.animate([{ transform: `translate(${pick[0]}px, ${pick[1]}px)` }, { transform: `translate(${grab[0]}px, ${grab[1]}px)` }], { duration: dur, easing: ease, fill: 'forwards' })
+            .onfinish = () => {
+              c.pos = grab;
+              c.classList.remove('grab', 'click'); void c.offsetWidth; c.classList.add('click');
+              const ring = Object.assign(document.createElement('i'), { className: 'swarm-drop' });
+              ring.style.cssText = `left:${grab[0]}px;top:${grab[1]}px;--c:${c.style.getPropertyValue('--c')}`;
+              layer.appendChild(ring);
+              setTimeout(() => ring.remove(), 600);
+              el.getAnimations().forEach(a => a.cancel());
+              place(el);
+              setTimeout(res, 120);
+            };
         };
       }));
     });

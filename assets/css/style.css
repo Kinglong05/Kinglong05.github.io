@@ -1001,11 +1001,17 @@ body.intro-on { overflow: hidden; }
 [data-skin="cinema"] .step-num { -webkit-text-stroke: 0; color: var(--gold); font-family: var(--display); font-size: 44px; }
 
 /* Intro swarm: cursors place the hero pieces */
-.swarm-wait { opacity: 0 !important; transform: translateY(18px) scale(.96) !important; }
-.swarm-part { transition: opacity .45s ease, transform .55s cubic-bezier(.2,.8,.2,1.2) !important; }
+.swarm-wait { opacity: 0 !important; }
+.swarm-part { transition: opacity .25s ease !important; }
 .swarm { position: fixed; inset: 0; z-index: 160; pointer-events: none; overflow: hidden; }
 .swarm-cursor { position: absolute; left: 0; top: 0; display: flex; align-items: flex-start; gap: 2px; will-change: transform; filter: drop-shadow(0 4px 8px rgba(0,0,0,.5)); }
 .swarm-cursor svg { transition: transform .15s; }
 .swarm-cursor.click svg { animation: swarmClick .3s ease; }
 @keyframes swarmClick { 50% { transform: scale(.75); } }
 @media (prefers-reduced-motion: reduce) { .swarm { display: none; } .swarm-wait { opacity: 1 !important; transform: none !important; } }
+.hero-name .ltr, .hero-bgname .ltr { display: inline-block; }
+.hero-name > span { display: inline-block; }
+.swarm-held { filter: drop-shadow(0 14px 24px rgba(0,0,0,.55)); scale: 1.04; }
+.swarm-cursor.grab svg { transform: scale(.82); }
+.swarm-drop { position: fixed; z-index: 161; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; border: 2px solid var(--c, #fff); pointer-events: none; animation: swarmDrop .55s ease-out forwards; }
+@keyframes swarmDrop { to { transform: scale(5); opacity: 0; } }
