@@ -542,14 +542,66 @@
   const intro = $('#intro');
   if (intro) {
     document.body.classList.add('intro-on');
-    const done = () => {
+    // Swarm: hero pieces start hidden, then a flock of cursors "places" each one
+    const parts = $$('.nav .logo, .nav-links a, .nav-cta, .hero .badge, .hero-hello, .hero-name, .hero h1, .hero .roles, .hero .lead, .hero-actions > *, .hero .follow, .hero-bgname, .hero-img, .hero .fb, .hero .stats')
+      .filter(el => el.offsetParent !== null || getComputedStyle(el).position === 'fixed');
+    parts.forEach(el => el.classList.add('swarm-wait', 'swarm-part'));
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
       intro.classList.add('out');
       document.body.classList.remove('intro-on');
       try { sessionStorage.setItem('introSeen', '1'); } catch { /* ignore */ }
       setTimeout(() => intro.remove(), 700);
+      swarm(parts);
     };
-    setTimeout(done, 1500);
-    intro.addEventListener('click', done);
+    setTimeout(finish, 1200);
+    intro.addEventListener('click', finish);
+  }
+
+  function swarm(parts) {
+    const place = el => { el.classList.remove('swarm-wait'); setTimeout(() => el.classList.remove('swarm-part'), 700); };
+    if (!parts.length || typeof Element.prototype.animate !== 'function') return parts.forEach(place);
+    const crew = [['Web Dev', '#e50914'], ['Photo', '#3b82f6'], ['Video', '#a855f7'], ['Drone', '#22c55e'], ['Design', '#f59e0b'], ['Edit', '#ec4899']];
+    const layer = Object.assign(document.createElement('div'), { className: 'swarm', ariaHidden: 'true' });
+    document.body.appendChild(layer);
+    const skip = () => { parts.forEach(place); layer.remove(); };
+    addEventListener('pointerdown', skip, { once: true });
+    const cursors = crew.map(([name, color], i) => {
+      const c = document.createElement('div');
+      c.className = 'swarm-cursor';
+      c.style.setProperty('--c', color);
+      c.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 2l16 9-7 2-3 7z" fill="var(--c)" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg><span>' + name + '</span>';
+      const side = i % 2 ? innerWidth + 60 : -60;
+      c.pos = [side, 80 + Math.random() * (innerHeight - 160)];
+      c.style.transform = `translate(${c.pos[0]}px, ${c.pos[1]}px)`;
+      layer.appendChild(c);
+      return c;
+    });
+    // Each cursor takes every 6th piece: fly there, "click", the piece snaps in
+    const lanes = cursors.map(() => Promise.resolve());
+    parts.forEach((el, i) => {
+      const k = i % cursors.length, c = cursors[k];
+      lanes[k] = lanes[k].then(() => new Promise(res => {
+        if (!layer.isConnected) return res();
+        const r = el.getBoundingClientRect();
+        const to = [r.left + Math.min(r.width * 0.5, 160), r.top + Math.min(r.height * 0.5, 60)];
+        const a = c.animate([{ transform: `translate(${c.pos[0]}px, ${c.pos[1]}px)` }, { transform: `translate(${to[0]}px, ${to[1]}px)` }],
+          { duration: 420 + Math.random() * 220, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' });
+        a.onfinish = () => {
+          c.pos = to;
+          c.classList.remove('click'); void c.offsetWidth; c.classList.add('click');
+          place(el);
+          setTimeout(res, 90);
+        };
+      }));
+    });
+    Promise.all(lanes).then(() => {
+      cursors.forEach((c, i) => c.animate([{ transform: `translate(${c.pos[0]}px, ${c.pos[1]}px)`, opacity: 1 }, { transform: `translate(${i % 2 ? innerWidth + 80 : -80}px, ${c.pos[1] - 40}px)`, opacity: 0 }],
+        { duration: 500, easing: 'ease-in', fill: 'forwards', delay: i * 40 }));
+      setTimeout(() => layer.remove(), 900);
+    });
   }
 
   /* ---- Gold cursor + "View / Play" labels (computers only) ---- */
