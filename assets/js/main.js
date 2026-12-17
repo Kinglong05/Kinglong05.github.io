@@ -571,7 +571,21 @@
   function swarm(parts) {
     const place = el => { el.classList.remove('swarm-wait', 'swarm-held'); el.style.translate = ''; setTimeout(() => el.classList.remove('swarm-part'), 700); };
     if (!parts.length || typeof Element.prototype.animate !== 'function') return parts.forEach(place);
-    const crew = Array(12).fill('#ffffff'); // plain white cursors (dark outline keeps them visible on light parts)
+    // Only pieces you can actually see get a cursor; the rest (hidden phone menu, below the fold) just appear
+    const seen = el => {
+      const r = el.getBoundingClientRect();
+      if (r.width < 4 || r.height < 4 || r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) return false;
+      for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+        const cs = getComputedStyle(p);
+        if (cs.opacity === '0' || cs.visibility === 'hidden') return false;
+      }
+      return true;
+    };
+    const jobs = parts.filter(seen);
+    parts.filter(el => !jobs.includes(el)).forEach(place);
+    if (!jobs.length) return;
+    parts = jobs;
+    const crew = Array(Math.min(12, jobs.length)).fill('#ffffff'); // plain white; never more cursors than jobs
     const layer = Object.assign(document.createElement('div'), { className: 'swarm', ariaHidden: 'true' });
     document.body.appendChild(layer);
     const skip = () => { parts.forEach(el => { el.getAnimations().forEach(a => a.cancel()); place(el); }); layer.remove(); };
@@ -607,10 +621,13 @@
       lanes[k] = lanes[k].then(() => new Promise(res => {
         if (!layer.isConnected) return res();
         const r = el.getBoundingClientRect();
-        const grab = [r.left + Math.min(r.width * 0.5, 140), r.top + Math.min(r.height * 0.5, 50)];
+        // grab ON the piece: wide text near its start, tall things (portrait) at the upper third, small things at the center
+        const grab = [r.width > 300 ? r.left + 120 : r.left + r.width / 2, r.height > 140 ? r.top + r.height * 0.33 : r.top + r.height / 2];
         const small = r.width < 90, ang = Math.random() * Math.PI * 2, len = (small ? 110 : 170) + Math.random() * 90;
-        const d = [Math.cos(ang) * len, Math.sin(ang) * len];
-        const pick = [grab[0] + d[0], grab[1] + d[1]];
+        const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+        // pickup spot stays on screen so you always see the grab
+        const pick = [clamp(grab[0] + Math.cos(ang) * len, 24, innerWidth - 24), clamp(grab[1] + Math.sin(ang) * len, 24, innerHeight - 24)];
+        const d = [pick[0] - grab[0], pick[1] - grab[1]];
         fly(c, pick, 480 + Math.random() * 220).onfinish = () => {
           c.pos = pick;
           c.classList.add('grab');
@@ -636,13 +653,13 @@
         };
       }));
     });
-    Promise.all(lanes).then(() => {
-      cursors.forEach((c, i) => setTimeout(() => {
-        fly(c, [i % 2 ? innerWidth + 60 : -60, c.pos[1] + (Math.random() - 0.5) * 200], 800);
-        c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 800, easing: 'ease-in', fill: 'forwards' });
-      }, i * 50));
-      setTimeout(() => layer.remove(), 1500);
-    });
+    // each cursor leaves as soon as its own last drop is done (no idle loitering)
+    const exits = lanes.map((lane, i) => lane.then(() => new Promise(res => {
+      const c = cursors[i];
+      fly(c, [c.pos[0] > innerWidth / 2 ? innerWidth + 60 : -60, c.pos[1] + (Math.random() - 0.5) * 200], 700);
+      c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: 'ease-in', fill: 'forwards' }).onfinish = res;
+    })));
+    Promise.all(exits).then(() => layer.remove());
   }
 
   /* ---- Gold cursor + "View / Play" labels (computers only) ---- */
