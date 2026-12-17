@@ -482,3 +482,9 @@ function split_tags(?string $s): array
     // Accepts "React, Node.js" or "React · Node.js" or "React | Node.js"
     return array_values(array_filter(array_map('trim', preg_split('/\s*(?:,|·|•|\|)\s*/u', (string) $s)), 'strlen'));
 }
+
+/** Site look chosen in Settings > General: gold (default) or cinematic red. */
+function skin_attr(): string
+{
+    return setting('site_skin') === 'cinema' ? ' data-skin="cinema"' : '';
+}

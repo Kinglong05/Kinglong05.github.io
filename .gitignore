@@ -14,3 +14,6 @@ Thumbs.db
 
 # Vercel deploy staging (built by Admin > Publish)
 .deploy/
+
+# Browser-tool screenshots (local only)
+.playwright-mcp/

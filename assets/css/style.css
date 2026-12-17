@@ -945,3 +945,57 @@ body.intro-on { overflow: hidden; }
 [data-theme="light"] .faq[open] { background: rgba(212,149,15,.07); }
 [data-theme="light"] .client span { color: #2a292e; }
 [data-theme="light"] .intro { background: var(--bg); }
+
+/* ===========================================================
+   Cinematic red style (Settings > General > Website style)
+   Reuses every component: only colors, type and a few accents change.
+   =========================================================== */
+.hero-hello, .hero-name, .hero-bgname { display: none; }
+
+:root[data-skin="cinema"] {
+  --bg: #050505; --bg-2: #0a0a0a; --card: #0d0d0d; --card-2: #121212;
+  --gold: #e50914; --gold-2: #ff3d47; --gold-3: #b20710;
+  --gold-soft: rgba(229,9,20,.12); --gold-line: rgba(229,9,20,.42);
+  --display: "Bebas Neue", "Outfit", Impact, sans-serif;
+}
+:root[data-skin="cinema"][data-theme="light"] { --gold: #c40812; --gold-2: #e50914; --gold-3: #8f0510; --gold-soft: rgba(196,8,18,.08); --gold-line: rgba(196,8,18,.35); }
+
+/* Type: big, condensed, uppercase */
+[data-skin="cinema"] h1, [data-skin="cinema"] h2, [data-skin="cinema"] h3, [data-skin="cinema"] .logo,
+[data-skin="cinema"] .pkg-price b, [data-skin="cinema"] .stat-top b, [data-skin="cinema"] .links-head h1 { text-transform: uppercase; letter-spacing: .01em; font-weight: 400; }
+[data-skin="cinema"] .hero h1 { font-size: clamp(34px, 4.2vw, 54px); line-height: .95; }
+[data-skin="cinema"] .about h2, [data-skin="cinema"] .contact h2 { font-size: clamp(34px, 3.6vw, 52px); line-height: .95; }
+[data-skin="cinema"] .post h1 { font-size: clamp(40px, 6vw, 64px); line-height: .95; }
+[data-skin="cinema"] h3 { font-size: 22px; }
+[data-skin="cinema"] .accent { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--gold); }
+[data-skin="cinema"] .sec-label { font-family: var(--display); font-size: 20px; font-weight: 400; letter-spacing: .06em; }
+[data-skin="cinema"] .sec-num { border: 0; width: auto; font-size: 20px; color: var(--gold); }
+
+/* Hero: "Hello, I'm NAME." + giant name behind the portrait */
+[data-skin="cinema"] .hero-hello { display: block; margin: 0 0 -14px; font-family: "Great Vibes", cursive; font-size: clamp(30px, 3vw, 42px); color: #fff; transform: rotate(-4deg); transform-origin: left; }
+[data-skin="cinema"] .hero-name { display: block; font-family: var(--display); font-size: clamp(76px, 10vw, 150px); line-height: .82; color: #fff; letter-spacing: .01em; }
+[data-skin="cinema"] .hero-name span { color: var(--gold); }
+[data-skin="cinema"] .hero-bgname { display: block; position: absolute; z-index: 0; top: 4%; left: 50%; transform: translateX(-50%); font-family: var(--display); font-size: clamp(150px, 22vw, 330px); line-height: .8; color: var(--gold); opacity: .9; white-space: nowrap; pointer-events: none; }
+[data-skin="cinema"] .hero-visual .ring, [data-skin="cinema"] .hero-visual .streak { display: none; }
+[data-skin="cinema"] .hero-visual .hero-img { z-index: 1; }
+[data-skin="cinema"] .hero .roles { font-family: var(--display); font-size: 26px; letter-spacing: .03em; }
+[data-skin="cinema"] .hero .roles .rotator { color: var(--gold); }
+
+/* Buttons + glows in red */
+[data-skin="cinema"] .btn-gold, [data-skin="cinema"] .link-btn-big.primary, [data-skin="cinema"] .action-bar a.ab-book { background: var(--gold); color: #fff; box-shadow: 0 10px 28px -10px rgba(229,9,20,.7); border-radius: 4px; }
+[data-skin="cinema"] .btn-gold i, [data-skin="cinema"] .link-btn-big.primary i, [data-skin="cinema"] .action-bar a.ab-book i { color: #fff !important; }
+[data-skin="cinema"] .btn-gold:hover { background: var(--gold-2); }
+[data-skin="cinema"] .btn { border-radius: 4px; }
+[data-skin="cinema"] .glow.g1 { background: radial-gradient(circle, rgba(229,9,20,.25), transparent 70%); }
+[data-skin="cinema"] .glow.g2 { background: radial-gradient(circle, rgba(229,9,20,.08), transparent 70%); }
+[data-skin="cinema"] .logo-mark { filter: drop-shadow(0 0 10px rgba(229,9,20,.45)); }
+[data-skin="cinema"] .pkg-badge, [data-skin="cinema"] .play, [data-skin="cinema"] .ba-handle i { background: var(--gold); color: #fff; }
+[data-skin="cinema"] .play { box-shadow: 0 0 0 8px rgba(229,9,20,.2); }
+[data-skin="cinema"] .cursor.media .cursor-label { color: #fff; }
+[data-skin="cinema"] .card { border-radius: 10px; }
+
+/* Big red 01 / 02 numbers on work cards */
+[data-skin="cinema"] .project-grid { counter-reset: work; }
+[data-skin="cinema"] .project { counter-increment: work; position: relative; }
+[data-skin="cinema"] .project::before { content: counter(work, decimal-leading-zero); position: absolute; z-index: 2; left: 14px; top: 8px; font-family: var(--display); font-size: 64px; line-height: 1; color: var(--gold); text-shadow: 0 4px 18px rgba(0,0,0,.7); pointer-events: none; }
+[data-skin="cinema"] .step-num { -webkit-text-stroke: 0; color: var(--gold); font-family: var(--display); font-size: 44px; }

@@ -8,6 +8,8 @@ return [
         'label' => 'General', 'icon' => 'fa-solid fa-sliders',
         'fields' => [
             'owner_name'  => ['type' => 'text', 'label' => 'Your full name', 'required' => true],
+            'site_skin'   => ['type' => 'select', 'label' => 'Website style', 'options' => ['gold' => 'Gold & black (classic)', 'cinema' => 'Cinematic red (bold, movie-style)'],
+                'help' => 'Changes colors, fonts and the hero look. All your content stays the same. Click Publish after switching.'],
             'logo_text'   => ['type' => 'text', 'label' => 'Logo text', 'help' => 'Shown in the navbar and footer, e.g. DEV.ELRICH'],
             'nav_cta'     => ['type' => 'text', 'label' => 'Navbar button text', 'help' => 'e.g. Let\'s Talk'],
             'footer_text' => ['type' => 'text', 'label' => 'Footer copyright', 'help' => '<code>{year}</code> is replaced with the current year.'],

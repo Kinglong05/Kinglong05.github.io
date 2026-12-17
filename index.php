@@ -132,7 +132,7 @@ $serviceOptions = array_column($services ?: fetch_rows('services'), 'title');
 $footer = str_replace('{year}', date('Y'), setting('footer_text', '© {year} ' . $name . '. All rights reserved.'));
 ?>
 <!doctype html>
-<html lang="en">
+<html lang="en"<?= skin_attr() ?>>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -149,7 +149,7 @@ $footer = str_replace('{year}', date('Y'), setting('footer_text', '© {year} ' .
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 2l12 7v14l-12 7-12-7V9z' fill='%23f5b335'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@400;500;600;700&family=Great+Vibes&family=Bebas+Neue&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/devicon.min.css">
 <link rel="stylesheet" href="assets/css/style.css?v=<?= filemtime(__DIR__ . '/assets/css/style.css') ?>">
@@ -206,6 +206,9 @@ $footer = str_replace('{year}', date('Y'), setting('footer_text', '© {year} ' .
   <section id="home" class="card hero">
     <div class="hero-text reveal">
       <?php if (setting('hero_badge')): ?><span class="badge"><span class="pulse"></span><?= e($s['hero_badge']) ?></span><?php endif; ?>
+      <?php $first = strtoupper(strtok(trim($name), ' ') ?: $name); // cinematic style: "Hello, I'm NAME." ?>
+      <p class="hero-hello" aria-hidden="true">Hello, I'm</p>
+      <p class="hero-name" aria-hidden="true"><?= e($first) ?><span>.</span></p>
       <h1><?= hl(setting('hero_title', 'I Build Modern Web **Experiences**')) ?></h1>
       <?php if ($roles): ?>
         <p class="roles"><span data-i18n="hero.im">I'm a</span> <span class="rotator" data-words="<?= e(json_encode($roles, JSON_UNESCAPED_UNICODE)) ?>"><?= e($roles[0]) ?></span><span class="caret" aria-hidden="true"></span>
@@ -236,6 +239,7 @@ $footer = str_replace('{year}', date('Y'), setting('footer_text', '© {year} ' .
     </div>
     <div class="hero-visual reveal" data-delay="1">
       <span class="streak" aria-hidden="true"></span>
+      <span class="hero-bgname" aria-hidden="true"><?= e($first) ?></span>
       <span class="ring" aria-hidden="true"><i></i></span>
       <div class="float-badges" aria-hidden="true">
         <span class="fb fb1" title="Web"><i class="fa-solid fa-code"></i></span>
